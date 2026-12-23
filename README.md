@@ -112,12 +112,12 @@ There is no “Forgot password by email” workflow in this local build: it woul
 
 ## Demo accounts
 
-| Account | Email | Password |
-|---|---|---|
-| Demo citizen | `citizen@smartcivicfix.demo` | `CivicFix@123` |
-| Demo admin | `admin@smartcivicfix.demo` | `CivicFixAdmin@123` |
+Demo accounts are disabled by default.
 
-The landing dashboard can be viewed without signing in. Sign in to create reports, vote, add updates, save notification preferences or use the Authority Desk. The first run seeds a few **illustrative demo reports** around central Bengaluru. They are labelled DEMO DATA and do not represent live or verified civic complaints.
+For local demonstrations, configure your own demo credentials
+in an untracked .env file.
+
+Never enable demo accounts in production.
 
 ## Location alerts: what to expect
 

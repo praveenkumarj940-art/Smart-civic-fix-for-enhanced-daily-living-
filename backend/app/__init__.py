@@ -116,16 +116,22 @@ def create_app():
 
 def seed_demo_data():
     """Create local demo accounts and sample reports when explicitly enabled."""
-    enabled = os.getenv("SEED_DEMO_DATA", "true").strip().lower() not in {"0", "false", "no", "off"}
+    enabled = os.getenv("SEED_DEMO_DATA", "false").strip().lower() in {"1", "true", "yes", "on"}
     if not enabled:
         current_app.logger.info("Demo data seeding is disabled.")
         return
 
     from .models import User, Issue, IssueUpdate
-    citizen_email = os.getenv("DEMO_CITIZEN_EMAIL", "citizen@smartcivicfix.demo")
-    citizen_password = os.getenv("DEMO_CITIZEN_PASSWORD", "CivicFix@123")
-    admin_email = os.getenv("DEMO_ADMIN_EMAIL", "admin@smartcivicfix.demo")
-    admin_password = os.getenv("DEMO_ADMIN_PASSWORD", "CivicFixAdmin@123")
+    citizen_email = os.getenv("DEMO_CITIZEN_EMAIL")
+    citizen_password = os.getenv("DEMO_CITIZEN_PASSWORD")
+    admin_email = os.getenv("DEMO_ADMIN_EMAIL")
+    admin_password = os.getenv("DEMO_ADMIN_PASSWORD")
+
+    if not all([citizen_email, citizen_password, admin_email, admin_password]):
+        current_app.logger.warning(
+            "Demo seeding skipped: demo credentials are not configured."
+       )
+        return
 
     citizen = User.query.filter_by(email=citizen_email.lower()).first()
     if not citizen:
