@@ -3,7 +3,7 @@ from pathlib import Path
 from flask import Flask, jsonify, send_from_directory, request, current_app
 from werkzeug.exceptions import HTTPException
 from flask_login import current_user
-from .extensions import db, login_manager, migrate
+from .extensions import db, login_manager, migrate, limiter
 from .models import User, Issue, IssueUpdate
 
 
@@ -50,11 +50,16 @@ def create_app():
         REMEMBER_COOKIE_SECURE=os.getenv(
             "COOKIE_SECURE", "false"
             ).lower() == "true",
+        RATELIMIT_STORAGE_URI=os.getenv(
+            "RATELIMIT_STORAGE_URI", "memory://"
+        ),
+        RATELIMIT_HEADERS_ENABLED=True,
     )
 
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
+    limiter.init_app(app)
     login_manager.login_view = None
 
     from .auth import bp as auth_bp
