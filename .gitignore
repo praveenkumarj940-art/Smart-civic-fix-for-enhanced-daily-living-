@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+backend/instance/*.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+migrations/
