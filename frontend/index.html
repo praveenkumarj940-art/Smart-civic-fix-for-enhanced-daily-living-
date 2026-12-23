@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081512">
+  <meta name="description" content="Smart Civic Fix — a community-powered civic issue reporting and neighbourhood alert platform.">
+  <title>Smart Civic Fix — Your city, your voice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Smart Civic Fix home">
+        <span class="brand-symbol"><i data-lucide="landmark"></i></span>
+        <span class="brand-name">civic<span>fix</span><small>SMARTER COMMUNITIES</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="side-link active" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+        <button class="side-link" data-view="explore"><i data-lucide="map"></i><span>Explore map</span><span class="nav-tag">LIVE</span></button>
+        <button class="side-link" data-view="community"><i data-lucide="users"></i><span>Community feed</span></button>
+        <button class="side-link" data-view="my-reports"><i data-lucide="clipboard-list"></i><span>My reports</span></button>
+        <button class="side-link" data-view="saved"><i data-lucide="bookmark"></i><span>Saved reports</span></button>
+        <button class="side-link" data-view="notifications"><i data-lucide="bell"></i><span>Notifications</span><span class="nav-count" id="navUnread">0</span></button>
+        <div class="side-divider"></div>
+        <div class="side-label">COMMUNITY</div>
+        <button class="side-link" data-view="leaderboard"><i data-lucide="trophy"></i><span>Top contributors</span></button>
+        <button class="side-link" data-view="insights"><i data-lucide="chart-no-axes-combined"></i><span>City insights</span></button>
+        <button class="side-link admin-only hidden" data-view="authority"><i data-lucide="shield-check"></i><span>Authority desk</span><span class="admin-pill">ADMIN</span></button>
+        <div class="side-divider"></div>
+        <div class="side-label">PREFERENCES</div>
+        <button class="side-link" data-view="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-promo">
+          <div class="promo-orb"><i data-lucide="radio-tower"></i></div>
+          <strong>Stay aware nearby</strong>
+          <p>Get an alert when you enter an area with an active civic report.</p>
+          <button class="promo-button" id="enableAlertsBtn">Enable location alerts <i data-lucide="arrow-up-right"></i></button>
+        </div>
+        <div class="profile-mini">
+          <div class="avatar" id="sidebarAvatar">G</div>
+          <div class="profile-mini-copy"><strong id="sidebarName">Guest visitor</strong><small id="sidebarRole">Explore the community</small></div>
+          <button class="icon-button tiny" id="sidebarProfileBtn" aria-label="Account"><i data-lucide="more-horizontal"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+        <nav class="crumb" id="breadcrumb" aria-label="Breadcrumb">
+          <button class="crumb-link" id="breadcrumbHome" type="button">Workspace</button>
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+          <div class="crumb-current-wrap">
+            <button class="crumb-current" id="breadcrumbCurrent" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="breadcrumbMenu">
+              <span id="viewCrumb">Overview</span><i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="crumb-menu hidden" id="breadcrumbMenu" role="menu" aria-label="Switch workspace page"></div>
+          </div>
+        </nav>
+        <div class="topbar-actions">
+          <button class="connection-indicator checking" id="backendStatus" type="button" title="Check connection to the Flask backend" aria-live="polite"><span class="connection-dot"></span><span id="backendStatusText">Checking server</span></button>
+          <label class="global-search"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search reports, places..."><kbd>⌘ K</kbd></label>
+          <button class="location-chip" id="locateMeBtn"><span class="location-pulse"></span><span id="locationLabel">Location off</span><i data-lucide="crosshair"></i></button>
+          <button class="icon-button notification-top" id="topNotifications" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot hidden" id="topUnreadDot"></span></button>
+          <button class="user-menu" id="topAccountBtn"><span class="avatar avatar-small" id="topAvatar">G</span><span class="user-menu-name" id="topName">Guest</span><i data-lucide="chevron-down"></i></button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- OVERVIEW -->
+        <section class="view-section active" id="view-overview">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEIGHBOURHOOD, IN FOCUS</div>
+              <h1 id="welcomeTitle">Good evening, neighbour<span class="wave">✳</span></h1>
+              <p class="subheading">See what's happening around you. Small actions make a better city.</p>
+            </div>
+            <button class="button button-primary" id="reportBtn"><i data-lucide="plus"></i> Report an issue</button>
+          </div>
+
+          <div class="hero-banner">
+            <div class="hero-banner-copy">
+              <span class="banner-kicker"><span class="live-dot"></span> COMMUNITY SIGNAL</span>
+              <h2>Notice it.<br><em>Make it matter.</em></h2>
+              <p>Share a local problem, verify what you see and help your community move it forward.</p>
+              <button class="button button-light" id="bannerReportBtn">Create a report <i data-lucide="arrow-up-right"></i></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="art-grid"></div><div class="art-glow"></div>
+              <div class="art-building b1"></div><div class="art-building b2"></div><div class="art-building b3"></div><div class="art-building b4"></div>
+              <div class="art-road"><span></span><span></span><span></span></div>
+              <div class="art-pin pin-one"><i data-lucide="map-pin"></i></div><div class="art-pin pin-two"><i data-lucide="map-pin"></i></div><div class="art-pin pin-three"><i data-lucide="map-pin"></i></div>
+              <div class="art-float"><span class="float-icon"><i data-lucide="activity"></i></span><div><small>LOCAL PULSE</small><strong id="bannerIssueCount">Loading reports...</strong></div><span class="float-wave">↗</span></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green"><i data-lucide="files"></i></span><span class="stat-trend">ALL TIME</span></div><strong class="stat-number" id="statTotal">—</strong><span class="stat-label">Community reports</span><div class="stat-foot"><span class="stat-foot-dot green"></span> Shared by local citizens</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-amber"><i data-lucide="radio-tower"></i></span><span class="stat-trend">NEEDS ATTENTION</span></div><strong class="stat-number" id="statActive">—</strong><span class="stat-label">Active issues</span><div class="stat-foot"><span class="stat-foot-dot amber"></span> Open or being addressed</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i data-lucide="check-check"></i></span><span class="stat-trend">COMMUNITY IMPACT</span></div><strong class="stat-number" id="statResolved">—</strong><span class="stat-label">Marked resolved</span><div class="stat-foot"><span class="stat-foot-dot blue"></span> Community-visible progress</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i data-lucide="users"></i></span><span class="stat-trend">PARTICIPATION</span></div><strong class="stat-number" id="statChecks">—</strong><span class="stat-label">Community checks</span><div class="stat-foot"><span class="stat-foot-dot purple"></span> Confirmations and feedback</div></article>
+          </div>
+
+          <div class="section-row section-row-spaced"><div><div class="eyebrow">AROUND THE COMMUNITY</div><h2 class="section-title">Local pulse <span class="muted-title">at a glance</span></h2></div><button class="text-button" data-go-view="explore">Open live map <i data-lucide="arrow-up-right"></i></button></div>
+          <div class="overview-grid">
+            <article class="surface map-preview-card"><div class="surface-heading"><div><h3>Issue map</h3><p>Explore reports shared by the community</p></div><span class="live-badge"><i></i> COMMUNITY MAP</span></div><div id="overviewMap" class="map-box map-box-preview"><div class="map-placeholder"><i data-lucide="map"></i><span>Loading community map...</span></div></div><div class="map-legend"><span><i class="legend-dot dot-open"></i> Open</span><span><i class="legend-dot dot-progress"></i> In progress</span><span><i class="legend-dot dot-resolved"></i> Resolved</span></div></article>
+            <article class="surface nearby-card"><div class="surface-heading"><div><h3>Recently reported</h3><p>Fresh updates from nearby communities</p></div><button class="icon-button tiny" data-go-view="community" aria-label="View all"><i data-lucide="arrow-up-right"></i></button></div><div class="mini-issue-list" id="recentIssues"><div class="empty-state compact"><i data-lucide="inbox"></i><span>Fetching community reports...</span></div></div><button class="surface-bottom-link" data-go-view="community">Explore community feed <i data-lucide="arrow-right"></i></button></article>
+          </div>
+          <div class="section-row section-row-spaced feature-heading"><div><div class="eyebrow">ONE PLATFORM, MANY WAYS TO HELP</div><h2 class="section-title">Your civic toolkit</h2></div></div>
+          <div class="toolkit-grid">
+            <button class="toolkit-card" data-go-view="explore"><span class="toolkit-icon mint"><i data-lucide="map-pinned"></i></span><strong>Nearby issue map</strong><small>See reports on a live map</small><i class="toolkit-arrow" data-lucide="arrow-up-right"></i></button>
+            <button class="toolkit-card" data-go-view="community"><span class="toolkit-icon orange"><i data-lucide="messages-square"></i></span><strong>Community verification</strong><small>Confirm, flag or update reports</small><i class="toolkit-arrow" data-lucide="arrow-up-right"></i></button>
+            <button class="toolkit-card" data-go-view="notifications"><span class="toolkit-icon blue"><i data-lucide="bell-ring"></i></span><strong>Area alerts</strong><small>Know when an issue is nearby</small><i class="toolkit-arrow" data-lucide="arrow-up-right"></i></button>
+            <button class="toolkit-card" data-go-view="leaderboard"><span class="toolkit-icon violet"><i data-lucide="medal"></i></span><strong>Citizen champions</strong><small>Celebrate helpful contributions</small><i class="toolkit-arrow" data-lucide="arrow-up-right"></i></button>
+          </div>
+        </section>
+
+        <!-- EXPLORE MAP -->
+        <section class="view-section" id="view-explore">
+          <div class="page-heading"><div><div class="eyebrow">DISCOVER YOUR SURROUNDINGS</div><h1>Explore the <span class="gradient-word">civic map.</span></h1><p class="subheading">Find reported issues, see their status and understand what's happening nearby.</p></div><button class="button button-primary" id="mapReportBtn"><i data-lucide="plus"></i> Add report</button></div>
+          <div class="filter-bar"><label class="filter-search"><i data-lucide="search"></i><input id="mapSearch" placeholder="Search issue or area..."></label><select id="mapCategory"><option value="all">All categories</option></select><select id="mapStatus"><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="needs_review">Needs review</option><option value="resolved">Resolved</option></select><button class="button button-quiet" id="mapRefresh"><i data-lucide="refresh-cw"></i> Refresh</button></div>
+          <div class="explore-layout"><div class="surface full-map-card"><div class="surface-heading"><div><h3>Community issue map</h3><p id="mapResultCount">Loading map data...</p></div><span class="map-scale" id="mapProviderLabel"><i data-lucide="layers"></i> Checking map provider…</span></div><div id="mainMap" class="main-map"><div class="map-placeholder"><i data-lucide="map"></i><span>Loading map...</span></div></div><div class="map-legend map-legend-wide"><span><i class="legend-dot dot-open"></i> Open</span><span><i class="legend-dot dot-progress"></i> In progress</span><span><i class="legend-dot dot-review"></i> Needs review</span><span><i class="legend-dot dot-resolved"></i> Resolved</span><span class="map-hint">Select a marker to preview a report</span></div></div><aside class="surface map-side-panel"><div class="surface-heading"><div><h3>Nearby reports</h3><p>Closest community reports</p></div></div><div id="mapSideIssues" class="side-issue-list"></div><div class="radius-note"><i data-lucide="crosshair"></i><div><strong>Location-aware view</strong><p>Allow location access to sort reports by distance from you.</p></div></div></aside></div>
+        </section>
+
+        <!-- COMMUNITY FEED -->
+        <section class="view-section" id="view-community">
+          <div class="page-heading"><div><div class="eyebrow">THE NEIGHBOURHOOD CONVERSATION</div><h1>Community <span class="gradient-word">feed.</span></h1><p class="subheading">Reports are more useful when neighbours help verify and follow them.</p></div><button class="button button-primary" id="feedReportBtn"><i data-lucide="plus"></i> Share an issue</button></div>
+          <div class="feed-toolbar"><div class="feed-tabs"><button class="feed-tab active" data-feed-filter="all">All reports</button><button class="feed-tab" data-feed-filter="open">Needs attention</button><button class="feed-tab" data-feed-filter="in_progress">In progress</button><button class="feed-tab" data-feed-filter="resolved">Resolved</button></div><select id="feedCategory"><option value="all">Every category</option></select></div>
+          <div class="feed-layout"><div id="feedList" class="feed-list"><div class="loading-card">Loading the community feed...</div></div><aside class="feed-aside"><div class="surface aside-widget"><span class="aside-icon"><i data-lucide="heart-handshake"></i></span><h3>Better streets start with us.</h3><p>One helpful report, one careful verification, one small improvement at a time.</p><button class="button button-outline button-full" id="asideReportBtn">Make a report <i data-lucide="arrow-up-right"></i></button></div><div class="surface aside-widget contribution-widget"><div class="eyebrow">COMMUNITY PRINCIPLE</div><h3>Report responsibly.</h3><ul class="principle-list"><li><i data-lucide="check-circle-2"></i> Share accurate locations.</li><li><i data-lucide="check-circle-2"></i> Avoid personal or sensitive details.</li><li><i data-lucide="check-circle-2"></i> Verify only what you can observe.</li><li><i data-lucide="check-circle-2"></i> Respect people and public spaces.</li></ul></div></aside></div>
+        </section>
+
+        <!-- MY REPORTS -->
+        <section class="view-section" id="view-my-reports">
+          <div class="page-heading"><div><div class="eyebrow">YOUR CONTRIBUTION HISTORY</div><h1>My <span class="gradient-word">reports.</span></h1><p class="subheading">Track the reports you've shared with the community.</p></div><button class="button button-primary" id="myReportBtn"><i data-lucide="plus"></i> New report</button></div>
+          <div class="my-report-summary" id="myReportSummary"></div><div id="myReportsList" class="my-reports-list"><div class="loading-card">Sign in to view your reports.</div></div>
+        </section>
+
+        <!-- SAVED REPORTS -->
+        <section class="view-section" id="view-saved">
+          <div class="page-heading"><div><div class="eyebrow">YOUR PRIVATE WATCHLIST</div><h1>Saved <span class="gradient-word">reports.</span></h1><p class="subheading">Keep important neighbourhood issues together and return to them whenever you need.</p></div></div>
+          <div id="savedReportsList" class="saved-reports-list"><div class="loading-card">Your saved reports will appear here.</div></div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="view-section" id="view-notifications">
+          <div class="page-heading"><div><div class="eyebrow">WHAT'S HAPPENING AROUND YOU</div><h1>Your <span class="gradient-word">alerts.</span></h1><p class="subheading">Nearby reports and updates from the community.</p></div><button class="button button-quiet" id="markAllReadBtn"><i data-lucide="check-check"></i> Mark all read</button></div>
+          <div class="alert-intro surface"><span class="alert-intro-icon"><i data-lucide="radio-tower"></i></span><div><strong>Neighbourhood proximity alerts</strong><p>While this website is open and location access is enabled, Smart Civic Fix checks for active reports within your chosen radius. It does not track you after you close the site.</p></div><button class="button button-outline" id="notificationEnableBtn">Enable location</button></div>
+          <div id="notificationsList" class="notifications-list"><div class="empty-state"><i data-lucide="bell-off"></i><strong>No alerts yet</strong><span>Nearby issue alerts will appear here when detected.</span></div></div>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section class="view-section" id="view-leaderboard">
+          <div class="page-heading"><div><div class="eyebrow">GIVE CREDIT WHERE IT'S DUE</div><h1>Community <span class="gradient-word">champions.</span></h1><p class="subheading">Recognising citizens who help make local issues visible.</p></div><span class="soft-chip"><i data-lucide="sparkles"></i> Positive impact</span></div>
+          <div class="leaderboard-hero surface"><div><span class="banner-kicker">THE CIVIC FIX COMMUNITY</span><h2>Good neighbours<br><em>make great cities.</em></h2><p>Every useful report helps the community notice what needs attention.</p></div><div class="leader-art"><div class="leader-medal"><i data-lucide="award"></i></div><div class="leader-stars">✦　✧　✦</div></div></div>
+          <div class="surface leaderboard-card"><div class="surface-heading"><div><h3>Top contributors</h3><p>Ranked by the number of reports shared</p></div><span class="soft-chip">Community board</span></div><div id="leaderboardList" class="leaderboard-list"><div class="loading-card">Loading contributors...</div></div></div>
+        </section>
+
+        <!-- CITY INSIGHTS -->
+        <section class="view-section" id="view-insights">
+          <div class="page-heading"><div><div class="eyebrow">A CLEARER VIEW OF LOCAL NEEDS</div><h1>City <span class="gradient-word">insights.</span></h1><p class="subheading">A simple snapshot of the issues shared on this platform.</p></div><span class="soft-chip"><i data-lucide="chart-no-axes-combined"></i> Live from platform data</span></div>
+          <div class="insights-grid"><div class="surface insight-chart-card"><div class="surface-heading"><div><h3>Reports by category</h3><p>How community reports are distributed</p></div></div><div id="categoryBreakdown" class="category-breakdown"></div></div><div class="surface insight-impact-card"><div class="eyebrow">COMMUNITY IMPACT</div><h2 id="resolutionRate">—</h2><p>of all reports are currently marked resolved</p><div class="progress-track"><span id="resolutionProgress"></span></div><div class="insight-impact-foot"><span id="insightTotal">— total reports</span><span id="insightResolved">— resolved</span></div></div></div>
+          <div class="surface future-roadmap"><div class="surface-heading"><div><h3>What's next for Civic Fix</h3><p>Future modules designed to fit the same modular platform.</p></div><span class="soft-chip">Planned roadmap</span></div><div class="roadmap-grid"><article><span class="roadmap-icon"><i data-lucide="scan-search"></i></span><strong>AI issue recognition</strong><small>Suggest issue categories from photos.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="flame"></i></span><strong>Issue heatmaps</strong><small>Visualise clusters of recurring local problems.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="languages"></i></span><strong>Multilingual experience</strong><small>Kannada, English and more languages.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="smartphone"></i></span><strong>Android & iOS apps</strong><small>Native background geofencing and push alerts.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="building-2"></i></span><strong>Authority integrations</strong><small>Structured workflows with civic departments.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="wifi-off"></i></span><strong>Offline reporting</strong><small>Queue reports until a connection returns.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="images"></i></span><strong>Before / after evidence</strong><small>Compare repair progress with photo evidence.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="map-pinned"></i></span><strong>Area-level trends</strong><small>Compare recurring issues across neighbourhoods.</small><em>Future phase</em></article><article><span class="roadmap-icon"><i data-lucide="send"></i></span><strong>Reliable push delivery</strong><small>Deliver alerts using native app push services.</small><em>Future phase</em></article></div></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view-section" id="view-settings">
+          <div class="page-heading"><div><div class="eyebrow">MAKE CIVIC FIX WORK YOUR WAY</div><h1>Your <span class="gradient-word">settings.</span></h1><p class="subheading">Manage your profile and neighbourhood alert preferences.</p></div></div>
+          <div class="settings-grid"><div class="surface settings-card"><div class="settings-card-title"><span class="settings-icon"><i data-lucide="user-round"></i></span><div><h3>Profile</h3><p>Your community identity</p></div></div><form id="profileForm"><div class="profile-fields"><label for="settingsName">Display name<input id="settingsName" name="name" maxlength="80" minlength="2" placeholder="Sign in to edit your name" disabled></label><label for="settingsEmail">Email address<input id="settingsEmail" disabled placeholder="Sign in to view your email"></label><label for="settingsRole">Account type<input id="settingsRole" disabled placeholder="Guest"></label></div><button class="button button-outline" id="saveProfileBtn" type="submit" disabled>Save profile</button></form><button class="button button-quiet settings-auth-action" id="settingsAuthBtn" type="button">Sign in / create account</button><div class="settings-divider"></div><div class="settings-card-title"><span class="settings-icon"><i data-lucide="key-round"></i></span><div><h3>Change password</h3><p>Keep your account protected</p></div></div><form id="changePasswordForm" class="security-form"><label for="currentPassword">Current password</label><div class="password-input-wrap"><input id="currentPassword" name="current_password" type="password" autocomplete="current-password" placeholder="Enter your current password" disabled><button class="password-visibility" type="button" data-toggle-password="currentPassword" aria-label="Show current password" aria-pressed="false">Show</button></div><label for="newPassword">New password</label><div class="password-input-wrap"><input id="newPassword" name="new_password" type="password" autocomplete="new-password" placeholder="Create a strong password" maxlength="128" disabled><button class="password-visibility" type="button" data-toggle-password="newPassword" aria-label="Show new password" aria-pressed="false">Show</button></div><div class="password-rules" id="settingsPasswordRules"><div class="password-rules-heading"><span>Password checklist</span><strong id="settingsPasswordRuleSummary">0 of 5 complete</strong></div><ul><li data-settings-password-rule="length"><span class="rule-check">○</span>At least 8 characters</li><li data-settings-password-rule="uppercase"><span class="rule-check">○</span>One uppercase letter</li><li data-settings-password-rule="lowercase"><span class="rule-check">○</span>One lowercase letter</li><li data-settings-password-rule="number"><span class="rule-check">○</span>One number</li><li data-settings-password-rule="symbol"><span class="rule-check">○</span>One special character</li></ul></div><label for="confirmNewPassword">Confirm new password</label><div class="password-input-wrap"><input id="confirmNewPassword" name="confirm_new_password" type="password" autocomplete="new-password" placeholder="Re-enter the new password" disabled><button class="password-visibility" type="button" data-toggle-password="confirmNewPassword" aria-label="Show confirmation password" aria-pressed="false">Show</button></div><div class="field-validation" id="changePasswordFeedback" aria-live="polite"></div><button class="button button-outline" id="changePasswordBtn" type="submit" disabled>Update password</button><p class="field-hint">Password recovery by email will be enabled after an email delivery service is configured.</p></form></div>
+          <div class="surface settings-card"><div class="settings-card-title"><span class="settings-icon"><i data-lucide="radio-tower"></i></span><div><h3>Nearby alerts</h3><p>Choose how close an issue should be to notify you</p></div></div><label class="field-label" for="radiusSelect">Alert radius</label><select id="radiusSelect" class="select-wide"><option value="100">100 metres · Very close</option><option value="200">200 metres · Close</option><option value="300" selected>300 metres · Balanced</option><option value="400">400 metres · Wider area</option><option value="500">500 metres · Broad area</option></select><p class="field-hint">Location checks run only while this site is open and you have granted browser location permission.</p><label class="field-label">Alert me about</label><div class="category-preferences"><label><input type="checkbox" data-alert-category="Roads & footpaths"><span>Roads</span></label><label><input type="checkbox" data-alert-category="Waste & cleanliness"><span>Waste</span></label><label><input type="checkbox" data-alert-category="Streetlights"><span>Streetlights</span></label><label><input type="checkbox" data-alert-category="Water & drainage"><span>Water & drainage</span></label><label><input type="checkbox" data-alert-category="Public facilities"><span>Public facilities</span></label><label><input type="checkbox" data-alert-category="Traffic & safety"><span>Traffic & safety</span></label><label><input type="checkbox" data-alert-category="Parks & green spaces"><span>Parks</span></label><label><input type="checkbox" data-alert-category="Other"><span>Other</span></label></div><p class="field-hint">Leave every category unchecked to receive alerts about all issue types.</p><button class="button button-primary" id="saveSettingsBtn">Save preferences</button></div>
+          <div class="surface settings-card"><div class="settings-card-title"><span class="settings-icon"><i data-lucide="shield-check"></i></span><div><h3>Privacy & safety</h3><p>Use the platform responsibly</p></div></div><div class="privacy-note"><i data-lucide="map-pin"></i><p>Your device location is used to find nearby issue reports. This MVP does not save a continuous route or location history.</p></div><div class="privacy-note"><i data-lucide="image"></i><p>Uploaded report images are stored with the local project. Avoid sharing faces, vehicle plates or private information.</p></div><div class="privacy-note"><i data-lucide="lock-keyhole"></i><p>Use a unique password. This is a student MVP and has not yet undergone a production security review.</p></div></div></div>
+        </section>
+
+        <!-- AUTHORITY DESK -->
+        <section class="view-section" id="view-authority">
+          <div class="page-heading"><div><div class="eyebrow">MODERATION WORKSPACE</div><h1>Authority <span class="gradient-word">desk.</span></h1><p class="subheading">Review community reports and update their public tracking status.</p></div><span class="admin-pill large">ADMIN ACCESS</span></div>
+          <div class="admin-stat-grid" id="adminStats"></div><div id="adminIssues" class="admin-issues-list"><div class="loading-card">Loading moderation queue...</div></div>
+        </section>
+
+        <footer class="app-footer"><span>© 2026 Smart Civic Fix · DSCE student project</span><span>Built for more aware, connected neighbourhoods <b>✳</b></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close-modal="authModal" aria-label="Close"><i data-lucide="x"></i></button>
+      <div class="modal-kicker"><i data-lucide="landmark"></i> SMART CIVIC FIX</div>
+      <h2 id="authTitle">Welcome to your community.</h2>
+      <p class="modal-intro">Sign in to report issues, verify updates and receive nearby alerts.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" type="button">Sign in</button>
+        <button class="auth-tab" data-auth-tab="register" type="button">Create account</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="form-field register-only hidden">
+          <label for="authName">Your name</label>
+          <input id="authName" name="name" placeholder="e.g. Praveen Kumar" minlength="2" maxlength="80" autocomplete="name">
+          <div class="field-validation" id="nameFeedback" aria-live="polite"></div>
+        </div>
+        <div class="form-field">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" name="email" type="email" required maxlength="160" placeholder="you@example.com" autocomplete="username" inputmode="email">
+          <div class="field-validation" id="emailFeedback" aria-live="polite"></div>
+        </div>
+        <div class="form-field">
+          <label for="authPassword">Password</label>
+          <div class="password-input-wrap">
+            <input id="authPassword" name="password" type="password" required minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="current-password" aria-describedby="passwordRules">
+            <button class="password-visibility" id="togglePasswordBtn" type="button" data-toggle-password="authPassword" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <div class="password-rules register-only hidden" id="passwordRules">
+            <div class="password-rules-heading"><span>Password checklist</span><strong id="passwordRuleSummary">0 of 5 complete</strong></div>
+            <ul>
+              <li data-password-rule="length"><span class="rule-check">○</span>At least 8 characters</li>
+              <li data-password-rule="uppercase"><span class="rule-check">○</span>One uppercase letter (A–Z)</li>
+              <li data-password-rule="lowercase"><span class="rule-check">○</span>One lowercase letter (a–z)</li>
+              <li data-password-rule="number"><span class="rule-check">○</span>One number (0–9)</li>
+              <li data-password-rule="symbol"><span class="rule-check">○</span>One special character (e.g. @ or !)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="form-field register-only hidden">
+          <label for="authConfirmPassword">Confirm password</label>
+          <div class="password-input-wrap">
+            <input id="authConfirmPassword" name="confirmPassword" type="password" placeholder="Re-enter your password" autocomplete="new-password">
+            <button class="password-visibility" type="button" data-toggle-password="authConfirmPassword" aria-label="Show confirmation password" aria-pressed="false">Show</button>
+          </div>
+          <div class="field-validation" id="confirmFeedback" aria-live="polite"></div>
+        </div>
+        <label class="remember-row login-only" for="rememberMe"><input id="rememberMe" type="checkbox" checked><span>Keep me signed in on this device</span></label>
+        <button class="button button-primary button-full form-main-btn" id="authSubmitBtn" type="submit">Sign in <i data-lucide="arrow-right"></i></button>
+        <div class="form-message" id="authMessage" role="status" aria-live="polite"></div>
+      </form>
+      <div class="demo-access">
+        <span>TRY THE DEMO</span>
+        <div><button type="button" id="demoCitizenBtn">Demo citizen</button><button type="button" id="demoAdminBtn">Demo admin</button></div>
+        <small>Demo accounts are preloaded with illustrative sample reports.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div class="modal-backdrop" id="reportModal" aria-hidden="true"><div class="modal-card report-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><button class="modal-close" data-close-modal="reportModal" aria-label="Close"><i data-lucide="x"></i></button><div class="modal-kicker"><i data-lucide="map-pin-plus"></i> COMMUNITY REPORT</div><h2 id="reportTitle">Put the issue on the map.</h2><p class="modal-intro">Give your community enough detail to understand and verify what needs attention.</p><form id="reportForm" enctype="multipart/form-data"><div class="form-grid"><div class="form-field span-two"><label for="issueTitle">Issue title <span>*</span></label><input id="issueTitle" name="title" required minlength="5" maxlength="120" placeholder="e.g. Large pothole near the junction"></div><div class="form-field"><label for="issueCategory">Category <span>*</span></label><select id="issueCategory" name="category" required><option value="">Choose category</option><option>Roads & footpaths</option><option>Waste & cleanliness</option><option>Streetlights</option><option>Water & drainage</option><option>Public facilities</option><option>Traffic & safety</option><option>Parks & green spaces</option><option>Other</option></select></div><div class="form-field"><label for="issueSeverity">Severity</label><select id="issueSeverity" name="severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical / urgent</option></select></div><div class="form-field span-two"><label for="issueAddress">Location / landmark <span>*</span></label><div class="input-with-action"><input id="issueAddress" name="address" required maxlength="220" placeholder="Street, area or nearby landmark"><button type="button" class="input-action" id="useCurrentLocation"><i data-lucide="crosshair"></i> Use my location</button></div></div><div class="form-field span-two"><label for="issueDepartment">Suggested responsible department <small>(optional · if known)</small></label><input id="issueDepartment" name="responsible_department" maxlength="120" placeholder="e.g. BBMP, BWSSB, BESCOM or not sure"><small class="field-hint">This is a community suggestion, not confirmation that a department has accepted the report.</small></div><div class="form-field span-two"><div class="map-pick-label"><label>Pin the exact spot <span>*</span></label><span id="pickedCoords">No location selected</span></div><div id="reportMap" class="report-map"><div class="map-placeholder"><i data-lucide="map"></i><span>Loading location map…</span></div></div><small class="field-hint">Use your current location or click anywhere on the map to place the pin. If the map service is unavailable, enter coordinates below.</small><div class="manual-coordinates"><label for="manualLatitude">Latitude<input id="manualLatitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 12.9716"></label><label for="manualLongitude">Longitude<input id="manualLongitude" type="number" step="any" min="-180" max="180" placeholder="e.g. 77.5946"></label><button type="button" class="button button-outline" id="applyManualCoordinates">Use coordinates</button></div><input type="hidden" name="latitude" id="issueLatitude"><input type="hidden" name="longitude" id="issueLongitude"></div><div class="form-field span-two"><label for="issueDescription">What happened? <span>*</span></label><textarea id="issueDescription" name="description" required minlength="12" maxlength="2000" rows="4" placeholder="Describe what you noticed, when you noticed it and why it needs attention..."></textarea></div><div class="form-field span-two"><label for="issuePhoto">Add a photo <small>(optional · max 5 MB)</small></label><label class="upload-zone" for="issuePhoto"><input type="file" id="issuePhoto" name="photo" accept="image/png,image/jpeg,image/webp"><span class="upload-icon"><i data-lucide="image-plus"></i></span><span><strong id="uploadFileName">Choose an image or drop it here</strong><small>PNG, JPG or WEBP · one image</small></span></label></div></div><div class="form-message" id="reportMessage" role="status"></div><button class="button button-primary button-full form-main-btn" type="submit" id="submitReportBtn">Publish community report <i data-lucide="send"></i></button></form></div></div>
+
+  <!-- ISSUE DETAIL MODAL -->
+  <div class="modal-backdrop" id="issueModal" aria-hidden="true"><div class="modal-card issue-detail-card" role="dialog" aria-modal="true" aria-labelledby="issueDetailTitle"><button class="modal-close" data-close-modal="issueModal" aria-label="Close"><i data-lucide="x"></i></button><div id="issueDetailContent"><div class="loading-card">Loading report details...</div></div></div></div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+  <script async src="https://unpkg.com/lucide@latest" onload="window.dispatchEvent(new Event('scf:icons-ready'))" onerror="window.dispatchEvent(new Event('scf:icons-unavailable'))"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" onload="window.dispatchEvent(new Event('scf:leaflet-ready'))" onerror="window.dispatchEvent(new Event('scf:leaflet-unavailable'))"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
