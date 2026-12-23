@@ -23,12 +23,18 @@ def create_app():
     instance_dir.mkdir(parents=True, exist_ok=True)
 
     app = Flask(__name__)
+    secret_key = os.getenv("SECRET_KEY", "").strip()
+
+    if not secret_key:
+        raise RuntimeError(
+            "SECRET_KEY is missing. Configure it in your .env file."
+        )
     database_url = os.getenv("DATABASE_URL", f"sqlite:///{(instance_dir / 'smart_civic_fix.db').as_posix()}")
     engine_options = {"pool_pre_ping": True}
     if database_url.startswith("sqlite:"):
         engine_options["connect_args"] = {"timeout": 20, "check_same_thread": False}
     app.config.update(
-        SECRET_KEY=os.getenv("SECRET_KEY", "dev-only-change-this-secret-before-deployment"),
+        SECRET_KEY=secret_key,
         GOOGLE_MAPS_API_KEY=os.getenv("GOOGLE_MAPS_API_KEY", "").strip(),
         GOOGLE_MAPS_MAP_ID=os.getenv("GOOGLE_MAPS_MAP_ID", "DEMO_MAP_ID").strip() or "DEMO_MAP_ID",
         SQLALCHEMY_DATABASE_URI=database_url,
@@ -41,6 +47,9 @@ def create_app():
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "false").lower() == "true",
         REMEMBER_COOKIE_HTTPONLY=True,
         REMEMBER_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_SECURE=os.getenv(
+            "COOKIE_SECURE", "false"
+            ).lower() == "true",
     )
 
     db.init_app(app)
