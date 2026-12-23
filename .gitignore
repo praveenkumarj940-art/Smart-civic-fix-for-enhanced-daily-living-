@@ -1,8 +1,22 @@
+# Python environment
 .venv/
+venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Environment secrets
 .env
+.env.*
+!.env.example
+
+# Database files
+instance/
 backend/instance/*.db
+
+# Uploaded user files
 backend/uploads/*
 !backend/uploads/.gitkeep
-migrations/
+
+# Do NOT ignore migrations/
