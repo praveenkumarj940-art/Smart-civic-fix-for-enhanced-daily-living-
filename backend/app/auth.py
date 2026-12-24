@@ -7,7 +7,7 @@ from flask_login import current_user, login_user, logout_user, login_required
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from .extensions import db
+from .extensions import db, limiter
 from .models import User
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -39,6 +39,7 @@ def validate_password(password):
 
 
 @bp.post("/register")
+@limiter.limit("5 per hour")
 def register():
     data = request.get_json(silent=True) or {}
     name_value = data.get("name")
@@ -74,6 +75,7 @@ def register():
 
 
 @bp.post("/login")
+@limiter.limit("5 per minute")
 def login():
     data = request.get_json(silent=True) or {}
     email_value = data.get("email")
@@ -94,6 +96,7 @@ def login():
 
 
 @bp.patch("/profile")
+@limiter.limit("10 per hour")
 @login_required
 def update_profile():
     data = request.get_json(silent=True) or {}
@@ -108,6 +111,7 @@ def update_profile():
 
 @bp.post("/change-password")
 @login_required
+@limiter.limit("5 per hour")
 def change_password():
     data = request.get_json(silent=True) or {}
     current_password = data.get("current_password") or ""

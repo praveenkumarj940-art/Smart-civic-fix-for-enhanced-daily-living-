@@ -252,3 +252,26 @@ button:disabled{cursor:not-allowed!important;opacity:.55}
   .issue-detail-card { width: 100%; max-height: 92vh; }
   .detail-map { height: 190px; }
 }
+/* Sidebar scrolling fix */
+.sidebar {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+}
+
+.sidebar-bottom {
+    flex-shrink: 0;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #315c43;
+    border-radius: 10px;
+}

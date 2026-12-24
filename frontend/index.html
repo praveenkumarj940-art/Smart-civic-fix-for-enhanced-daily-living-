@@ -69,7 +69,36 @@
           <label class="global-search"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search reports, places..."><kbd>⌘ K</kbd></label>
           <button class="location-chip" id="locateMeBtn"><span class="location-pulse"></span><span id="locationLabel">Location off</span><i data-lucide="crosshair"></i></button>
           <button class="icon-button notification-top" id="topNotifications" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot hidden" id="topUnreadDot"></span></button>
-          <button class="user-menu" id="topAccountBtn"><span class="avatar avatar-small" id="topAvatar">G</span><span class="user-menu-name" id="topName">Guest</span><i data-lucide="chevron-down"></i></button>
+          <div class="account-menu-wrap" id="accountMenuWrap">
+            
+            <button class="user-menu"
+                    id="topAccountBtn"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false">
+
+                <span class="avatar avatar-small" id="topAvatar">G</span>
+
+                <span class="user-menu-name" id="topName">Guest</span>
+
+                <i data-lucide="chevron-down"></i>
+
+            </button>
+
+          <div class="account-dropdown hidden"
+               id="accountDropdown">
+
+              <button type="button" id="accountSettingsBtn">
+                  My profile & settings
+              </button>
+
+              <button type="button" id="accountSignOutBtn">
+                  Sign out
+              </button>
+
+          </div>
+
+          </div>
         </div>
       </header>
 

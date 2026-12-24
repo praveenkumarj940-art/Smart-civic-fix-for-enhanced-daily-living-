@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
 from flask import Flask, jsonify, send_from_directory, request, current_app
+from flask_wtf.csrf import CSRFError, generate_csrf
 from werkzeug.exceptions import HTTPException
 from flask_login import current_user
-from .extensions import db, login_manager, migrate, limiter
+from .extensions import db, login_manager, migrate, limiter, csrf
 from .models import User, Issue, IssueUpdate
 
 
@@ -60,12 +61,19 @@ def create_app():
     login_manager.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
+    csrf.init_app(app)
     login_manager.login_view = None
 
     from .auth import bp as auth_bp
     from .api import bp as api_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
+    @app.get("/api/csrf-token")
+    def get_csrf_token():
+        return jsonify({
+            "ok": True,
+            "csrfToken": generate_csrf()
+       })
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -100,7 +108,15 @@ def create_app():
     @app.errorhandler(413)
     def too_large(_error):
         return jsonify({"ok": False, "error": "The upload is too large. Keep each image at or below 5 MB."}), 413
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(error):
+        if request.path.startswith("/api/"):
+            return jsonify({
+                "ok": False,
+                "error": "Security token missing or expired. Refresh the page and try again."
+                }), 400
 
+        return "Security token missing or expired.", 400
     @app.errorhandler(HTTPException)
     def handle_http_exception(error):
         if request.path.startswith("/api/"):

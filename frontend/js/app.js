@@ -100,7 +100,45 @@
     }
     return 'Cannot reach the Flask backend. Check that `py run.py` is still running in VS Code, then open or refresh http://127.0.0.1:5000. Do not use Live Server for this full-stack version.';
   }
+  let csrfTokenCache = null;
+  let csrfTokenFetchedAt = 0;
+  let csrfTokenPromise = null;
+  
+  async function getCsrfToken() {
+    if (
+        csrfTokenCache &&
+        Date.now() - csrfTokenFetchedAt < 50 * 60 * 1000
+    ) {
+        return csrfTokenCache;
+    }
 
+    if (!csrfTokenPromise) {
+        csrfTokenPromise = (async () => {
+            const response = await fetch('/api/csrf-token', {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.csrfToken) {
+                throw new Error('Unable to obtain security token. Refresh the page.');
+            }
+
+            csrfTokenCache = data.csrfToken;
+            csrfTokenFetchedAt = Date.now();
+
+            return csrfTokenCache;
+        })().finally(() => {
+            csrfTokenPromise = null;
+        });
+    }
+
+    return csrfTokenPromise;
+ }
   async function api(path, options = {}) {
     const { timeoutMs = 15000, ...requestOptions } = options;
     const opts = { credentials: 'same-origin', ...requestOptions };
@@ -109,6 +147,11 @@
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(opts.body);
     }
+    const method = (opts.method || 'GET').toUpperCase();
+    
+    if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+    opts.headers['X-CSRFToken'] = await getCsrfToken();
+  }
     const controller = new AbortController();
     const externalSignal = requestOptions.signal;
     const onExternalAbort = () => controller.abort();
@@ -325,7 +368,9 @@
     $('#sidebarAvatar').textContent = initial;
     $('#topAvatar').textContent = initial;
     $('#topName').textContent = user ? user.name.split(' ')[0] : 'Guest';
-    $('#topAccountBtn').title = user ? 'Click to sign out' : 'Sign in or create account';
+    $('#topAccountBtn').title = user
+        ? 'Open account menu'
+        : 'Sign in or create account';
     $('#sidebarProfileBtn').title = user ? 'Sign out' : 'Sign in';
     $('#settingsName').value = user?.name || '';
     $('#settingsEmail').value = user?.email || '';
@@ -1496,7 +1541,49 @@
       if (event.key === 'Escape') $$('.modal-backdrop.open').forEach(m => closeModal(m.id));
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#globalSearch').focus(); }
     });
-    $('#topAccountBtn').addEventListener('click', () => state.user ? signOut() : openAuth());
+    const accountDropdown = $('#accountDropdown');
+
+    $('#topAccountBtn').addEventListener('click', event => {
+      
+      event.stopPropagation();
+       if (!state.user) {
+        openAuth();
+        return;
+    }
+
+    const opening = accountDropdown.classList.contains('hidden');
+
+    accountDropdown.classList.toggle('hidden', !opening);
+
+    $('#topAccountBtn').setAttribute(
+        'aria-expanded',
+        String(opening)
+      );
+    });
+
+    function closeAccountDropdown() {
+      accountDropdown.classList.add('hidden');
+      $('#topAccountBtn').setAttribute(
+        'aria-expanded',
+        'false'
+      );
+    }
+
+    $('#accountSettingsBtn').addEventListener('click', () => {
+      closeAccountDropdown();
+      switchView('settings');
+    });
+    
+    $('#accountSignOutBtn').addEventListener('click', () => {
+      closeAccountDropdown();
+      signOut();
+    });
+    
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#accountMenuWrap')) {
+        closeAccountDropdown();
+      }
+    });
     $('#sidebarProfileBtn').addEventListener('click', () => state.user ? signOut() : openAuth());
     $('#settingsAuthBtn').addEventListener('click', () => state.user ? signOut() : openAuth());
     $('#topNotifications').addEventListener('click', () => switchView('notifications'));
@@ -1522,6 +1609,32 @@
       clearTimeout(searchTimer);
       searchTimer = setTimeout(async () => { state.feedVisibleCount = 20; try { await loadIssues(); } catch (error) { console.warn(error); } }, 350);
     });
+    $('#globalSearch').addEventListener('keydown', async event => {
+
+    if (event.key !== 'Enter') return;
+
+    event.preventDefault();
+    clearTimeout(searchTimer);
+
+    state.feedFilter = 'all';
+    state.feedVisibleCount = 20;
+
+    try {
+        await loadIssues();
+
+        switchView('community');
+
+        if (state.issues.length === 0) {
+            toast(
+                'No matching reports',
+                'Try another issue name, category or location.'
+            );
+        }
+
+    } catch (error) {
+        toast('Search failed', error.message, 'error');
+    }
+});
     $('#markAllReadBtn').addEventListener('click', async () => {
       if (!state.user) { openAuth(); return; }
       try { await api('/notifications/read', { method: 'POST', body: {} }); await loadNotifications(); toast('All caught up', 'Your notifications are marked as read.'); }
