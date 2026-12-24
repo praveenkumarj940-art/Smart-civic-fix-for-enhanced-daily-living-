@@ -252,6 +252,8 @@ button:disabled{cursor:not-allowed!important;opacity:.55}
   .issue-detail-card { width: 100%; max-height: 92vh; }
   .detail-map { height: 190px; }
 }
+
+
 /* Sidebar scrolling fix */
 .sidebar {
     height: 100vh;
@@ -274,4 +276,49 @@ button:disabled{cursor:not-allowed!important;opacity:.55}
 .sidebar::-webkit-scrollbar-thumb {
     background: #315c43;
     border-radius: 10px;
+}
+
+
+/* Account dropdown */
+
+.account-menu-wrap {
+    position: relative;
+}
+
+.account-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 210px;
+    padding: 8px;
+    background: #10271d;
+    border: 1px solid rgba(160, 220, 175, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    z-index: 100;
+}
+
+.account-dropdown.hidden {
+    display: none;
+}
+
+.account-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    border: 0;
+    border-radius: 8px;
+    color: #d8eee0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.account-dropdown button:hover {
+    background: rgba(140, 230, 160, 0.12);
+}
+
+#accountSignOutBtn {
+    color: #ffad9b;
 }
